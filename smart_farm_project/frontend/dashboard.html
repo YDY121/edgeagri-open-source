@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>EdgeAgri · 智慧农业边缘计算可视化大屏</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #04111d;
+            --panel: rgba(8, 23, 42, 0.9);
+            --panel-2: rgba(12, 34, 57, 0.78);
+            --line: rgba(42, 231, 255, 0.34);
+            --line-strong: rgba(42, 231, 255, 0.86);
+            --cyan: #2ae7ff;
+            --green: #32d698;
+            --yellow: #ffd166;
+            --orange: #ff9f1c;
+            --pink: #ff5c87;
+            --text: #e8f6ff;
+            --subtext: #8ea7c7;
+            --shadow: 0 18px 42px rgba(0, 0, 0, 0.42), 0 0 24px rgba(42, 231, 255, 0.16);
+            --radius: 10px;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+            background:
+                linear-gradient(rgba(42,231,255,0.045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(42,231,255,0.035) 1px, transparent 1px),
+                radial-gradient(circle at 16% 18%, rgba(42, 231, 255, 0.12), transparent 30%),
+                radial-gradient(circle at 86% 16%, rgba(50, 214, 152, 0.12), transparent 28%),
+                linear-gradient(180deg, #020711 0%, #06172a 48%, #04111d 100%);
+            background-size: 42px 42px, 42px 42px, auto, auto, auto;
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 0 0 40px;
+        }
+
+        .header-bar {
+            height: 78px;
+            margin: 14px 14px 18px;
+            border: 1px solid var(--line-strong);
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(8, 22, 42, 0.96), rgba(10, 43, 62, 0.95), rgba(8, 22, 42, 0.96));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 22px 46px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255,255,255,0.12), 0 0 26px rgba(42, 231, 255, 0.22);
+            overflow: hidden;
+        }
+
+        .header-bar::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(0,224,224,0.08), transparent);
+            animation: shine 4s linear infinite;
+        }
+
+        @keyframes shine {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100%); }
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--cyan);
+            text-shadow: 0 0 12px rgba(0,224,224,0.6);
+            z-index: 1;
+        }
+
+        .header-subtitle {
+            position: absolute;
+            left: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--green);
+            font-size: 13px;
+            z-index: 1;
+        }
+
+        .header-time {
+            position: absolute;
+            right: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--green);
+            font-size: 14px;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1880px;
+            margin: 0 auto;
+            padding: 0 14px;
+            display: grid;
+            grid-template-columns: 1.3fr 1.7fr 1.25fr;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(8px);
+            position: relative;
+            overflow: hidden;
+            transform: translateZ(0);
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--green), transparent);
+            opacity: 0.95;
+            z-index: 0;
+        }
+
+        .card::after {
+            content: "";
+            position: absolute;
+            inset: 1px;
+            pointer-events: none;
+            border-radius: calc(var(--radius) - 1px);
+            background: linear-gradient(145deg, rgba(255,255,255,0.09), transparent 18%, transparent 72%, rgba(42,231,255,0.08));
+            opacity: 0.75;
+            z-index: 0;
+        }
+
+        .card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-title {
+            font-size: 15px;
+            color: var(--cyan);
+            margin-bottom: 14px;
+            padding-left: 10px;
+            border-left: 3px solid var(--cyan);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .card-subtitle {
+            color: var(--subtext);
+            font-size: 12px;
+            margin: -6px 0 12px 0;
+        }
+
+        .edge-status {
+            background: var(--panel-2);
+            border: 1px solid rgba(50, 214, 152, 0.28);
+            border-radius: 8px;
+            padding: 11px 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .edge-status .label {
+            color: var(--green);
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .edge-status .value {
+            font-family: Consolas, monospace;
+            color: var(--cyan);
+            text-align: right;
+            word-break: break-all;
+        }
+
+        .edge-status .value.online {
+            color: var(--green);
+        }
+
+        .edge-status .value.offline {
+            color: var(--pink);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .stat-item {
+            background: rgba(14, 32, 70, 0.68);
+            padding: 14px 12px;
+            text-align: center;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 224, 224, 0.2);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 24px rgba(0,0,0,0.22);
+            min-height: 84px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stat-val {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--cyan);
+            text-shadow: 0 0 8px rgba(0,224,224,0.35);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--subtext);
+            margin-top: 5px;
+        }
+
+        .device-card {
+            background: rgba(15, 42, 100, 0.56);
+            border: 1px solid rgba(0, 224, 224, 0.28);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .device-item {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .device-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .device-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .device-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 18px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            transition: 0.2s ease;
+        }
+
+        .btn:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        .btn-on {
+            background: linear-gradient(90deg, #2fd39a, #49e8b0);
+            color: #082640;
+        }
+
+        .btn-off {
+            background: linear-gradient(90deg, #ff7b9d, #ff5c87);
+            color: #fff;
+        }
+
+        .btn-auto {
+            background: linear-gradient(90deg, #00d8e8, #69f0ff);
+            color: #082640;
+        }
+
+        .btn-cam {
+            background: linear-gradient(90deg, #5f8bff, #7fa5ff);
+            color: white;
+        }
+
+        .mode-tag {
+            margin-left: 8px;
+            font-size: 12px;
+            color: var(--yellow);
+            font-weight: 700;
+        }
+
+        .device-reason {
+            color: var(--subtext);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .alarm-alert {
+            position: fixed;
+            top: 92px;
+            right: 20px;
+            background: rgba(18, 18, 46, 0.96);
+            border: 1px solid var(--pink);
+            color: var(--pink);
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-size: 15px;
+            display: none;
+            box-shadow: 0 0 22px rgba(255, 92, 135, 0.45);
+            z-index: 1000;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.78; }
+            to { opacity: 1; }
+        }
+
+        .camera-card {
+            min-height: 470px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .camera-shell {
+            background: linear-gradient(145deg, rgba(3, 10, 18, 0.98), rgba(7, 30, 44, 0.94));
+            border: 1px solid rgba(42, 231, 255, 0.38);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            min-height: 360px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05), inset 0 -36px 80px rgba(42,231,255,0.08), 0 20px 44px rgba(0,0,0,0.34);
+        }
+
+        .camera-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            pointer-events: none;
+            background:
+                linear-gradient(rgba(42,231,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(42,231,255,0.04) 1px, transparent 1px),
+                linear-gradient(180deg, transparent 70%, rgba(3,10,18,0.35));
+            background-size: 28px 28px, 28px 28px, auto;
+        }
+
+        .camera-stream {
+            width: 100%;
+            height: 100%;
+            min-height: 360px;
+            object-fit: cover;
+            display: block;
+            background: #020712;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            z-index: 3;
+        }
+
+        .badge {
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            backdrop-filter: blur(4px);
+        }
+
+        .badge-green {
+            background: rgba(50, 214, 152, 0.18);
+            color: var(--green);
+            border: 1px solid rgba(50,214,152,0.35);
+        }
+
+        .badge-red {
+            background: rgba(255, 92, 135, 0.18);
+            color: var(--pink);
+            border: 1px solid rgba(255,92,135,0.35);
+        }
+
+        .camera-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .camera-meta {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .camera-meta-item {
+            background: rgba(14, 32, 70, 0.68);
+            border: 1px solid rgba(0,224,224,0.18);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .camera-meta-item .meta-value {
+            color: var(--cyan);
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .camera-meta-item .meta-label {
+            color: var(--subtext);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .chart-box {
+            grid-column: 1 / -1;
+            min-height: 390px;
+        }
+
+        #historyChart {
+            width: 100% !important;
+            height: 330px !important;
+        }
+
+        .log-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            overflow: hidden;
+        }
+
+        .log-table th,
+        .log-table td {
+            border-bottom: 1px solid rgba(0, 224, 224, 0.12);
+            padding: 8px 6px;
+            text-align: left;
+        }
+
+        .log-table th {
+            color: var(--cyan);
+            font-weight: 700;
+        }
+
+        .hint {
+            color: var(--subtext);
+            font-size: 12px;
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .footer-tools {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 999;
+        }
+
+        .tool-btn {
+            background: linear-gradient(90deg, #ff5c87, #ff7a9d);
+            color: #fff;
+            border: none;
+            border-radius: 22px;
+            padding: 10px 18px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 0 16px rgba(255,92,135,0.25);
+        }
+
+        .tool-btn.secondary {
+            background: linear-gradient(90deg, #00d8e8, #69f0ff);
+            color: #06213f;
+        }
+
+        .tool-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 1350px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-box {
+                grid-column: auto;
+            }
+
+            .camera-meta {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .header-title {
+                font-size: 18px;
+            }
+
+            .header-subtitle,
+            .header-time {
+                display: none;
+            }
+
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .device-actions {
+                flex-direction: column;
+            }
+
+            .camera-stream {
+                min-height: 260px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="alarm-alert" id="alarmAlert">检测到烟雾报警，蜂鸣器与风扇已联动</div>
+
+    <div class="header-bar">
+        <div class="header-subtitle">IMX219视觉巡检 · 边缘自治控制</div>
+        <div class="header-title">EdgeAgri 智慧农业云边协同总控大屏</div>
+        <div class="header-time" id="nowTime"></div>
+    </div>
+
+    <div class="container">
+        <!-- 左侧：实时数据 -->
+        <div class="card">
+            <div class="card-title">实时环境数据</div>
+            <div class="card-subtitle">边缘节点实时采集的温、光、水、气环境数据</div>
+
+            <div class="edge-status"><span class="label">温度</span><span class="value" id="tempVal">-- ℃</span></div>
+            <div class="edge-status"><span class="label">湿度</span><span class="value" id="humiVal">-- %</span></div>
+            <div class="edge-status"><span class="label">土壤湿度</span><span class="value" id="soilVal">-- %</span></div>
+            <div class="edge-status"><span class="label">土壤原始值</span><span class="value" id="soilRawVal">--</span></div>
+            <div class="edge-status"><span class="label">光照原始值</span><span class="value" id="lightVal">--</span></div>
+            <div class="edge-status"><span class="label">烟雾原始值</span><span class="value" id="gasVal">--</span></div>
+            <div class="edge-status"><span class="label">雨滴等级</span><span class="value" id="rainLevelVal">--</span></div>
+            <div class="edge-status"><span class="label">雨滴百分比</span><span class="value" id="rainVal">-- %</span></div>
+
+            <div class="card-title" style="margin-top:16px;">当前规则判定</div>
+            <div class="hint" id="ruleTrigger">等待数据...</div>
+
+            <div class="card-title" style="margin-top:16px;"> 当前阈值</div>
+            <div class="stat-grid">
+                <div class="stat-item">
+                    <div class="stat-val" id="tempThreshold">30 / 28</div>
+                    <div class="stat-label">温度 ON/OFF</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val" id="humiThreshold">60 / 55</div>
+                    <div class="stat-label">湿度 ON/OFF</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val" id="soilThreshold">30 / 60</div>
+                    <div class="stat-label">土壤 ON/OFF</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中间：摄像头 + 状态 -->
+        <div class="card camera-card">
+            <div class="card-title">IMX219远程视觉监控</div>
+            <div class="card-subtitle">树莓派本机相机实时画面与YOLO巡检叠加</div>
+
+            <div class="camera-shell">
+                <div class="camera-overlay">
+                    <span class="badge badge-red" id="cameraBadge">● 检测中</span>
+                    <span class="badge badge-green" id="cameraIpBadge">IMX219 / Pi Camera</span>
+                </div>
+
+                <img
+                    id="cameraStream"
+                    class="camera-stream"
+                    src="/api/vision/stream"
+                    alt="摄像头实时画面"
+                />
+            </div>
+
+            <div class="camera-toolbar">
+                <div class="hint">
+                    <span id="cameraBaseUrlText">/api/vision/stream</span><br />
+                 
+                </div>
+                <div class="device-actions">
+                    <button class="btn btn-cam" onclick="refreshCamera()">刷新画面</button>
+                    <button class="btn btn-cam" onclick="openCameraPage()">打开监控页</button>
+                    <button class="btn btn-cam" onclick="openCameraFull()">单独全屏</button>
+                </div>
+            </div>
+
+            <div class="camera-meta">
+                <div class="camera-meta-item">
+                    <div class="meta-value" id="cameraStatusText">检测中</div>
+                    <div class="meta-label">摄像头状态</div>
+                </div>
+                <div class="camera-meta-item">
+                    <div class="meta-value" id="cameraLastCheck">--</div>
+                    <div class="meta-label">最后检测时间</div>
+                </div>
+                <div class="camera-meta-item">
+                    <div class="meta-value" id="cameraPageMode">IMX219流</div>
+                    <div class="meta-label">监控模式</div>
+                </div>
+            </div>
+
+            <div class="card-title" style="margin-top:18px;"> 边缘自治运行状态</div>
+
+            <div class="edge-status"><span class="label">本机访问地址</span><span class="value" id="localUrl">http://127.0.0.1:8080</span></div>
+            <div class="edge-status"><span class="label">局域网访问地址</span><span class="value" id="lanUrl">--</span></div>
+            <div class="edge-status"><span class="label">树莓派当前 IP</span><span class="value" id="deviceIp">--</span></div>
+            <div class="edge-status"><span class="label">网络状态</span><span class="value" id="networkStatus">--</span></div>
+            <div class="edge-status"><span class="label">断网自治时长</span><span class="value" id="autonomyTimer">0 秒</span></div>
+            <div class="edge-status"><span class="label">MQTT 状态</span><span class="value" id="mqttStatus">--</span></div>
+            <div class="edge-status"><span class="label">SQLite 历史条数</span><span class="value" id="cacheQueue">0 条</span></div>
+            <div class="edge-status"><span class="label">本地控制周期</span><span class="value" id="controlLatency">-- ms</span></div>
+
+            <div class="stat-grid">
+                <div class="stat-item">
+                    <div class="stat-val" id="fanState">--</div>
+                    <div class="stat-label">风扇状态</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val" id="lightState">--</div>
+                    <div class="stat-label">补光状态</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val" id="pumpState">--</div>
+                    <div class="stat-label">水泵状态</div>
+                </div>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-item">
+                    <div class="stat-val" id="buzzerState">--</div>
+                    <div class="stat-label">蜂鸣器状态</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val" id="historyCount">0</div>
+                    <div class="stat-label">历史记录数</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val" id="uptimeVal">0 秒</div>
+                    <div class="stat-label">系统运行时长</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：控制与日志 -->
+        <div class="card">
+            <div class="card-title"> 执行器控制</div>
+            <div class="card-subtitle">支持强制开启 / 强制关闭 / 恢复自动三态控制</div>
+
+            <div class="device-card">
+                <div class="device-item">
+                    <div class="device-top">
+                        <div class="device-name"> 散热风扇 <span class="mode-tag" id="fanModeTag">AUTO</span></div>
+                        <div class="device-actions">
+                            <button class="btn btn-on" onclick="sendCommand('fan','ON')">强制开启</button>
+                            <button class="btn btn-off" onclick="sendCommand('fan','OFF')">强制关闭</button>
+                            <button class="btn btn-auto" onclick="sendCommand('fan','AUTO')">恢复自动</button>
+                        </div>
+                    </div>
+                    <div class="device-reason" id="fanReason">最近动作原因：--</div>
+                </div>
+            </div>
+
+            <div class="device-card">
+                <div class="device-item">
+                    <div class="device-top">
+                        <div class="device-name">灌溉水泵 <span class="mode-tag" id="pumpModeTag">AUTO</span></div>
+                        <div class="device-actions">
+                            <button class="btn btn-on" onclick="sendCommand('water_pump','ON')">强制开启</button>
+                            <button class="btn btn-off" onclick="sendCommand('water_pump','OFF')">强制关闭</button>
+                            <button class="btn btn-auto" onclick="sendCommand('water_pump','AUTO')">恢复自动</button>
+                        </div>
+                    </div>
+                    <div class="device-reason" id="pumpReason">最近动作原因：--</div>
+                </div>
+            </div>
+
+            <div class="device-card">
+                <div class="device-item">
+                    <div class="device-top">
+                        <div class="device-name"> 补光光带 <span class="mode-tag" id="lightModeTag">AUTO</span></div>
+                        <div class="device-actions">
+                            <button class="btn btn-on" onclick="sendCommand('light_strip','ON')">强制开启</button>
+                            <button class="btn btn-off" onclick="sendCommand('light_strip','OFF')">强制关闭</button>
+                            <button class="btn btn-auto" onclick="sendCommand('light_strip','AUTO')">恢复自动</button>
+                        </div>
+                    </div>
+                    <div class="device-reason" id="lightReason">最近动作原因：--</div>
+                </div>
+            </div>
+
+            <div class="device-card">
+                <div class="device-item">
+                    <div class="device-top">
+                        <div class="device-name"> 蜂鸣器 <span class="mode-tag" id="buzzerModeTag">AUTO</span></div>
+                        <div class="device-actions">
+                            <button class="btn btn-on" onclick="sendCommand('buzzer','ON')">强制开启</button>
+                            <button class="btn btn-off" onclick="sendCommand('buzzer','OFF')">强制关闭</button>
+                            <button class="btn btn-auto" onclick="sendCommand('buzzer','AUTO')">恢复自动</button>
+                        </div>
+                    </div>
+                    <div class="device-reason" id="buzzerReason">最近动作原因：--</div>
+                </div>
+            </div>
+
+            <div class="card-title" style="margin-top:16px;">最近执行器日志</div>
+            <table class="log-table">
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>执行器</th>
+                        <th>动作</th>
+                        <th>模式</th>
+                        <th>原因</th>
+                    </tr>
+                </thead>
+                <tbody id="logBody">
+                    <tr><td colspan="5">暂无数据</td></tr>
+                </tbody>
+            </table>
+
+            <div class="hint">
+                打开按钮 = 手动强制常开；关闭按钮 = 手动强制关闭；恢复自动 = 交还给边缘规则引擎。
+            </div>
+        </div>
+
+        <!-- 底部：历史曲线 -->
+        <div class="card chart-box">
+            <div class="card-title"> 历史数据趋势（最近 60 条）</div>
+            <canvas id="historyChart"></canvas>
+            <div class="hint">
+                曲线来自后端 SQLite 历史数据；监控模块来自 IMX219 实时视觉流。
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-tools">
+        <button class="tool-btn secondary" onclick="reloadAll()">刷新数据</button>
+        <button class="tool-btn" onclick="exitFull()">退出全屏</button>
+    </div>
+
+    <script>
+        // =========================
+        // 摄像头配置：以后只改这里
+        // =========================
+        const CAMERA_BASE_URL = window.location.origin;
+        const CAMERA_STREAM_URL = "/api/vision/stream";
+        const CAMERA_CAPTURE_URL = "/api/vision/latest-image";
+
+        function updateClock() {
+            document.getElementById('nowTime').innerText = new Date().toLocaleString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        document.getElementById('cameraBaseUrlText').innerText = CAMERA_STREAM_URL;
+        document.getElementById('cameraIpBadge').innerText = 'IMX219 / YOLO';
+
+        const chartCanvas = document.getElementById('historyChart');
+        const chartCtx = chartCanvas.getContext('2d');
+        const makeFill = (top, bottom) => (context) => {
+            const area = context.chart.chartArea;
+            if (!area) return top;
+            const gradient = context.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+            gradient.addColorStop(0, top);
+            gradient.addColorStop(1, bottom);
+            return gradient;
+        };
+
+        const historyChart = new Chart(chartCtx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [
+                    { label: '温度 ℃', borderColor: '#2ae7ff', backgroundColor: makeFill('rgba(42,231,255,.28)', 'rgba(42,231,255,0)'), data: [], tension: 0.42, fill: true, borderWidth: 2.4, pointRadius: 0, yAxisID: 'y' },
+                    { label: '湿度 %', borderColor: '#32d698', backgroundColor: makeFill('rgba(50,214,152,.22)', 'rgba(50,214,152,0)'), data: [], tension: 0.42, fill: true, borderWidth: 2.2, pointRadius: 0, yAxisID: 'y' },
+                    { label: '土壤湿度 %', borderColor: '#ffd166', backgroundColor: makeFill('rgba(255,209,102,.18)', 'rgba(255,209,102,0)'), data: [], tension: 0.42, fill: true, borderWidth: 2.2, pointRadius: 0, yAxisID: 'y' },
+                    { label: '雨滴 %', borderColor: '#7fa5ff', backgroundColor: makeFill('rgba(127,165,255,.18)', 'rgba(127,165,255,0)'), data: [], tension: 0.42, fill: true, borderWidth: 2, pointRadius: 0, yAxisID: 'y' },
+                    { label: '光照原始值', borderColor: '#ff9f1c', data: [], tension: 0.36, fill: false, borderWidth: 2, pointRadius: 0, yAxisID: 'yRaw' },
+                    { label: '烟雾原始值', borderColor: '#ff5c87', data: [], tension: 0.36, fill: false, borderWidth: 2, pointRadius: 0, yAxisID: 'yRaw' }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                animation: { duration: 450 },
+                plugins: {
+                    legend: { labels: { color: '#e0f0ff', usePointStyle: true, pointStyle: 'line' } },
+                    tooltip: {
+                        backgroundColor: 'rgba(5, 14, 26, 0.92)',
+                        borderColor: 'rgba(42,231,255,0.42)',
+                        borderWidth: 1,
+                        titleColor: '#2ae7ff',
+                        bodyColor: '#e8f6ff'
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(42, 231, 255, 0.14)' },
+                        ticks: { color: '#8a9cbf' }
+                    },
+                    y: {
+                        min: 0,
+                        max: 100,
+                        grid: { color: 'rgba(42, 231, 255, 0.16)' },
+                        ticks: { color: '#8a9cbf' },
+                        title: { display: true, text: '环境百分比', color: '#8ea7c7' }
+                    },
+                    yRaw: {
+                        position: 'right',
+                        min: 0,
+                        max: 1023,
+                        grid: { drawOnChartArea: false },
+                        ticks: { color: '#8a9cbf' },
+                        title: { display: true, text: '原始ADC', color: '#8ea7c7' }
+                    }
+                }
+            }
+        });
+
+        function formatDuration(seconds) {
+            seconds = Number(seconds || 0);
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            if (h > 0) return `${h}小时 ${m}分 ${s}秒`;
+            if (m > 0) return `${m}分 ${s}秒`;
+            return `${s} 秒`;
+        }
+
+        function setText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.innerText = text;
+        }
+
+        function setHTML(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = text;
+        }
+
+        function rainTextFromPercent(percent, status) {
+            const value = Number(percent || 0);
+            if (status === 1 && value <= 0) return '无雨';
+            if (status === 0 || value >= 70) return '大雨/大量水滴';
+            if (value >= 40) return '中雨/明显湿润';
+            if (value >= 10) return '小雨/轻微水滴';
+            return '无雨';
+        }
+
+        function actuatorText(v) {
+            return v ? '开' : '关';
+        }
+
+        async function fetchStatus() {
+            const res = await fetch('/api/status');
+            if (!res.ok) throw new Error('读取状态失败');
+            return await res.json();
+        }
+
+        async function fetchHistory() {
+            const res = await fetch('/api/history?limit=60');
+            if (!res.ok) throw new Error('读取历史失败');
+            return await res.json();
+        }
+
+        async function fetchLogs() {
+            const res = await fetch('/api/actuator-log?limit=10');
+            if (!res.ok) throw new Error('读取日志失败');
+            return await res.json();
+        }
+
+        function updateStatusUI(data) {
+            setText('tempVal', `${data.temp ?? '--'} ℃`);
+            setText('humiVal', `${data.humi ?? '--'} %`);
+            setText('soilVal', `${data.soil_percent ?? '--'} %`);
+            setText('soilRawVal', `${data.soil_raw ?? '--'}`);
+            setText('lightVal', `${data.light_value ?? '--'}`);
+            setText('gasVal', `${data.gas_adc ?? '--'}`);
+            const rainLevelText = data.rain_level_text || rainTextFromPercent(data.rain_percent, data.rain_status);
+            setText('rainLevelVal', rainLevelText);
+            setText('rainVal', `${data.rain_percent ?? '--'} %`);
+
+            setText('localUrl', data.http_url_local || 'http://127.0.0.1:8080');
+            setText('lanUrl', data.http_url_lan || '--');
+            setText('deviceIp', data.device_ip || '--');
+
+            const networkOnline = data.network_online === true;
+            const networkEl = document.getElementById('networkStatus');
+            networkEl.innerText = networkOnline ? '在线' : '断网';
+            networkEl.className = `value ${networkOnline ? 'online' : 'offline'}`;
+
+            const mqttEl = document.getElementById('mqttStatus');
+            mqttEl.innerText = data.mqtt_connected ? '已连接' : '未连接';
+            mqttEl.className = `value ${data.mqtt_connected ? 'online' : 'offline'}`;
+
+            setText('autonomyTimer', formatDuration(data.offline_duration_seconds || 0));
+            setText('cacheQueue', `${data.sqlite_cache_count ?? 0} 条`);
+            setText('controlLatency', `${data.control_cycle_ms ?? '--'} ms`);
+            setText('historyCount', `${data.history_count ?? 0}`);
+            setText('uptimeVal', formatDuration(data.uptime_seconds || 0));
+
+            const actuators = data.actuators || {};
+            const modes = data.manual_modes || {};
+            const reasons = data.actuator_reasons || {};
+            const thresholds = data.thresholds || {};
+
+            setText('fanState', actuatorText(actuators.fan));
+            setText('lightState', actuatorText(actuators.light_strip));
+            setText('pumpState', actuatorText(actuators.water_pump));
+            setText('buzzerState', actuatorText(actuators.buzzer));
+
+            setText('fanModeTag', modes.fan || 'AUTO');
+            setText('pumpModeTag', modes.water_pump || 'AUTO');
+            setText('lightModeTag', modes.light_strip || 'AUTO');
+            setText('buzzerModeTag', modes.buzzer || 'AUTO');
+
+            setText('fanReason', `最近动作原因：${reasons.fan || '--'}`);
+            setText('pumpReason', `最近动作原因：${reasons.water_pump || '--'}`);
+            setText('lightReason', `最近动作原因：${reasons.light_strip || '--'}`);
+            setText('buzzerReason', `最近动作原因：${reasons.buzzer || '--'}`);
+
+            setText('tempThreshold', `${thresholds.temp_high_on ?? 30} / ${thresholds.temp_high_off ?? 28}`);
+            setText('humiThreshold', `${thresholds.humid_high_on ?? 60} / ${thresholds.humid_high_off ?? 55}`);
+            setText('soilThreshold', `${thresholds.soil_dry_on ?? 30} / ${thresholds.soil_wet_off ?? 60}`);
+
+            const rules = Array.isArray(data.rules) ? data.rules.join(' | ') : '等待数据...';
+            document.getElementById('ruleTrigger').innerText = rules;
+
+            const alarmActive = data.gas_alarm_active === true || data.gas_status === 0;
+            document.getElementById('alarmAlert').style.display = alarmActive ? 'block' : 'none';
+        }
+
+        function updateHistoryUI(items) {
+            const labels = items.map(x => {
+                const ts = x.timestamp || '';
+                return ts.length >= 19 ? ts.slice(11, 19) : ts;
+            });
+
+            historyChart.data.labels = labels;
+            historyChart.data.datasets[0].data = items.map(x => x.temp ?? null);
+            historyChart.data.datasets[1].data = items.map(x => x.humi ?? null);
+            historyChart.data.datasets[2].data = items.map(x => x.soil_percent ?? null);
+            historyChart.data.datasets[3].data = items.map(x => x.rain_percent ?? null);
+            historyChart.data.datasets[4].data = items.map(x => x.light_value ?? null);
+            historyChart.data.datasets[5].data = items.map(x => x.gas_adc ?? null);
+            historyChart.update();
+        }
+
+        function updateLogUI(items) {
+            const body = document.getElementById('logBody');
+            if (!items || items.length === 0) {
+                body.innerHTML = '<tr><td colspan="5">暂无数据</td></tr>';
+                return;
+            }
+
+            body.innerHTML = items.map(item => `
+                <tr>
+                    <td>${item.timestamp || ''}</td>
+                    <td>${item.actuator || ''}</td>
+                    <td>${item.action || ''}</td>
+                    <td>${item.mode || ''}</td>
+                    <td>${item.reason || ''}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function sendCommand(actuator, mode) {
+            try {
+                const res = await fetch('/api/control', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ actuator, mode })
+                });
+
+                const data = await res.json();
+                alert(data.message || '命令已发送');
+                await reloadAll();
+            } catch (err) {
+                alert('发送控制命令失败：' + err.message);
+            }
+        }
+
+        function refreshCamera() {
+            const img = document.getElementById('cameraStream');
+            img.src = `${CAMERA_STREAM_URL}?t=${Date.now()}`;
+            setText('cameraPageMode', 'IMX219流');
+            checkCameraOnline();
+        }
+
+        function openCameraPage() {
+            window.open('/api/vision/view', '_blank');
+        }
+
+        function openCameraFull() {
+            window.open(CAMERA_STREAM_URL, '_blank');
+        }
+
+        function markCameraOnline(isOnline) {
+            const badge = document.getElementById('cameraBadge');
+            const statusText = document.getElementById('cameraStatusText');
+            const timeText = document.getElementById('cameraLastCheck');
+
+            if (isOnline) {
+                badge.innerText = '● 摄像头在线';
+                badge.className = 'badge badge-green';
+                statusText.innerText = '在线';
+            } else {
+                badge.innerText = '● 摄像头离线';
+                badge.className = 'badge badge-red';
+                statusText.innerText = '离线';
+            }
+
+            timeText.innerText = new Date().toLocaleTimeString();
+        }
+
+        async function checkCameraOnline() {
+            const img = document.getElementById('cameraStream');
+
+            return new Promise((resolve) => {
+                const testImg = new Image();
+                let finished = false;
+
+                const timer = setTimeout(() => {
+                    if (finished) return;
+                    finished = true;
+                    markCameraOnline(false);
+                    resolve(false);
+                }, 2500);
+
+                testImg.onload = () => {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(timer);
+                    markCameraOnline(true);
+                    resolve(true);
+                };
+
+                testImg.onerror = () => {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(timer);
+                    markCameraOnline(false);
+                    resolve(false);
+                };
+
+                testImg.src = `${CAMERA_CAPTURE_URL}?_t=${Date.now()}`;
+
+                // 如果主流断了，刷新主图
+                img.onerror = () => markCameraOnline(false);
+                img.onload = () => markCameraOnline(true);
+            });
+        }
+
+        async function reloadAll() {
+            try {
+                const [statusData, historyData, logData] = await Promise.all([
+                    fetchStatus(),
+                    fetchHistory(),
+                    fetchLogs()
+                ]);
+
+                updateStatusUI(statusData);
+                updateHistoryUI(historyData.items || []);
+                updateLogUI(logData.items || []);
+            } catch (err) {
+                console.error(err);
+            }
+
+            try {
+                await checkCameraOnline();
+            } catch (err) {
+                console.error('摄像头检测失败', err);
+            }
+        }
+
+        function exitFull() {
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen();
+            } else {
+                window.close();
+            }
+        }
+
+        // 初始化摄像头流
+        document.getElementById('cameraStream').src = CAMERA_STREAM_URL;
+
+        reloadAll();
+        setInterval(reloadAll, 2000);
+        setInterval(checkCameraOnline, 8000);
+    </script>
+</body>
+</html>

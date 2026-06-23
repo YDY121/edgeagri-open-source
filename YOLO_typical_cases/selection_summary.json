@@ -1,0 +1,102 @@
+[
+  {
+    "file": "00_Tomato_Bacterial_Spot.jpg",
+    "target_class": 0,
+    "target_name": "Tomato_Bacterial_Spot",
+    "target_name_zh": "番茄细菌性斑点病",
+    "model_top_prediction": "Tomato_Bacterial_Spot",
+    "confidence": 0.9987,
+    "source": "D:\\yolo_datasets\\tomato\\test\\images\\c92d6418-adbe-430d-9dcd-bf432490abf5___GCREC_Bact_Sp-3233_JPG_jpg.rf.8fc658ced770bc59050b23daf502f6d5.jpg",
+    "tried": 1
+  },
+  {
+    "file": "01_Tomato_Early_blight.jpg",
+    "target_class": 1,
+    "target_name": "Tomato_Early_blight",
+    "target_name_zh": "番茄早疫病",
+    "model_top_prediction": "Tomato_Early_blight",
+    "confidence": 0.819,
+    "source": "D:\\yolo_datasets\\tomato\\test\\images\\0034a551-9512-44e5-ba6c-827f85ecc688___RS_Erly_B-9432_JPG_jpg.rf.34aef0df337ca2b447fe5bc0e561257b.jpg",
+    "tried": 2
+  },
+  {
+    "file": "02_Tomato_Late_blight.jpg",
+    "target_class": 2,
+    "target_name": "Tomato_Late_blight",
+    "target_name_zh": "番茄晚疫病",
+    "model_top_prediction": "Tomato_Early_blight",
+    "confidence": 0.8985,
+    "source": "D:\\yolo_datasets\\tomato\\train\\images\\0d7a68e9-3df0-4ef8-88f7-c0a202725c5d___RS_Late_B-6787_JPG_jpg.rf.6035eeb5cb71625f757b240528a4f4ed.jpg",
+    "tried": 80
+  },
+  {
+    "file": "03_Tomato_Leaf_Mold.jpg",
+    "target_class": 3,
+    "target_name": "Tomato_Leaf_Mold",
+    "target_name_zh": "番茄叶霉病",
+    "model_top_prediction": "Tomato_Leaf_Mold",
+    "confidence": 0.9271,
+    "source": "D:\\yolo_datasets\\tomato\\train\\images\\00694db7-3327-45e0-b4da-a8bb7ab6a4b7___Crnl_L_Mold-6923_JPG_jpg.rf.5fd76a8fe6a22ec607da0cb359bb4b43.jpg",
+    "tried": 1
+  },
+  {
+    "file": "04_Tomato_Septoria_leaf_spot.jpg",
+    "target_class": 4,
+    "target_name": "Tomato_Septoria_leaf_spot",
+    "target_name_zh": "番茄斑枯病",
+    "model_top_prediction": "Tomato_Septoria_leaf_spot",
+    "confidence": 0.9752,
+    "source": "D:\\yolo_datasets\\tomato\\train\\images\\002533c1-722b-44e5-9d2e-91f7747b2543___Keller_St_CG-1831_JPG_jpg.rf.13a05f855ab8b3b439872ca4cf0afbc5.jpg",
+    "tried": 1
+  },
+  {
+    "file": "05_Tomato_Spider_mites_Two_spotted_spider_mite.jpg",
+    "target_class": 5,
+    "target_name": "Tomato_Spider_mites_Two_spotted_spider_mite",
+    "target_name_zh": "番茄二斑叶螨",
+    "model_top_prediction": "Tomato_Spider_mites_Two_spotted_spider_mite",
+    "confidence": 0.8861,
+    "source": "D:\\yolo_datasets\\tomato\\train\\images\\002835d1-c18e-4471-aa6e-8d8c29585e9b___Com_G_SpM_FL-8584_JPG_jpg.rf.087f0b27f3b58a3b560153e35701f187.jpg",
+    "tried": 1
+  },
+  {
+    "file": "06_Tomato_Target_Spot.jpg",
+    "target_class": 6,
+    "target_name": "Tomato_Target_Spot",
+    "target_name_zh": "番茄靶斑病",
+    "model_top_prediction": "Tomato_Target_Spot",
+    "confidence": 0.9624,
+    "source": "D:\\yolo_datasets\\tomato\\train\\images\\002213fb-b620-4593-b9ac-6a6cc119b100___Com_G_TgS_FL-8360_JPG_jpg.rf.0ae01a057c1a68f9a8f688bf4e53475e.jpg",
+    "tried": 1
+  },
+  {
+    "file": "07_Tomato_Yellow_Leaf_Curl_Virus.jpg",
+    "target_class": 7,
+    "target_name": "Tomato_Yellow_Leaf_Curl_Virus",
+    "target_name_zh": "番茄黄化曲叶病毒",
+    "model_top_prediction": "Tomato_Yellow_Leaf_Curl_Virus",
+    "confidence": 0.9549,
+    "source": "D:\\yolo_datasets\\tomato\\test\\images\\1b13e94c-da43-4bf4-9e31-d3740505b8c1___YLCV_GCREC-2662_JPG_jpg.rf.e7dbc7cc131bf10eafd5fe2ce2988850.jpg",
+    "tried": 1
+  },
+  {
+    "file": "08_Tomato_healthy.jpg",
+    "target_class": 8,
+    "target_name": "Tomato_healthy",
+    "target_name_zh": "番茄健康",
+    "model_top_prediction": "Tomato_healthy",
+    "confidence": 0.8985,
+    "source": "D:\\yolo_datasets\\tomato\\test\\images\\000146ff-92a4-4db6-90ad-8fce2ae4fddd___GH_HL-Leaf-259_1_JPG_jpg.rf.a6ed01630a4b7b37bf1e3e2e5858ccff.jpg",
+    "tried": 1
+  },
+  {
+    "file": "09_Tomato_mosaic_virus.jpg",
+    "target_class": 9,
+    "target_name": "Tomato_mosaic_virus",
+    "target_name_zh": "番茄花叶病毒",
+    "model_top_prediction": "Tomato_mosaic_virus",
+    "confidence": 0.872,
+    "source": "D:\\yolo_datasets\\tomato\\test\\images\\0e56889c-7e80-49f3-8da3-3a437244e8fd___PSU_CG-2140_JPG_jpg.rf.2dbc00e3e42bbbfbdca227544f682a07.jpg",
+    "tried": 1
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "edge_url": "http://192.168.214.252:8080",
+  "poll_interval_seconds": 1.0,
+  "request_timeout_seconds": 4.0
+}

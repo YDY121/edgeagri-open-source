@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EdgeAgri 云边协同总控平台</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="backdrop-grid"></div>
+  <div class="light light-green"></div>
+  <div class="light light-blue"></div>
+
+  <section id="entry" class="entry login-entry">
+    <div class="login-aurora"></div>
+    <div class="login-shell login-gateway">
+      <div class="login-visual gateway-visual">
+        <div class="gateway-top">
+          <img class="login-logo" src="/static/edgeagri_brand.jpg" alt="EdgeAgri标志">
+          <div>
+            <p class="overline">EDGEAGRI-LINK · SECURE TERMINAL</p>
+            <h1>智慧农业云边协同总控平台</h1>
+            <p class="gateway-desc">面向小型种植、设施农业与校园实验农场的边缘计算管护系统</p>
+          </div>
+        </div>
+
+        <div class="gateway-map-card">
+          <div class="map-toolbar">
+            <span>GUANGXI DIGITAL AGRI TERRAIN</span>
+            <b>3D 动态边界底座</b>
+          </div>
+          <img class="gx-3d-map login-map-3d" src="/static/gx_3d_map.svg" alt="广西3D动态地图背景">
+          <div class="city-label login-city city-baise">百色市</div>
+          <div class="city-label login-city city-hechi">河池市</div>
+          <div class="city-label login-city city-guilin">桂林市</div>
+          <div class="city-label login-city city-liuzhou">柳州市</div>
+          <div class="city-label login-city city-hezhou">贺州市</div>
+          <div class="city-label login-city city-laibin">来宾市</div>
+          <div class="city-label login-city city-wuzhou">梧州市</div>
+          <div class="city-label login-city city-nanning">南宁市</div>
+          <div class="city-label login-city city-guigang">贵港市</div>
+          <div class="city-label login-city city-yulin">玉林市</div>
+          <div class="city-label login-city city-chongzuo">崇左市</div>
+          <div class="city-label login-city city-qinzhou">钦州市</div>
+          <div class="city-label login-city city-fangchenggang">防城港市</div>
+          <div class="city-label login-city city-beihai">北海市</div>
+          <div class="map-glass-caption">
+            <span>AI BACKGROUND</span>
+            <b>广西农林空间底图</b>
+            <small>仅作为登录页数字背景，不承载业务标注</small>
+          </div>
+        </div>
+
+        <div class="gateway-kpis">
+          <div><span>自治控制</span><b>LOCAL</b></div>
+          <div><span>远程总控</span><b>LINK</b></div>
+          <div><span>视觉巡检</span><b>AI</b></div>
+          <div><span>语音助手</span><b>JERRY</b></div>
+        </div>
+      </div>
+
+      <div class="login-card gateway-login-card">
+        <div class="login-card-head">
+          <p class="overline">IDENTITY VERIFICATION</p>
+          <h2>系统登录</h2>
+          <p>通过账号、密码与验证码校验后进入云边协同总控界面</p>
+        </div>
+
+        <label class="login-field">
+          <span>用户名</span>
+          <input id="username" autocomplete="username" placeholder="手机号 / 邮箱 / 用户名">
+        </label>
+
+        <label class="login-field">
+          <span>密码</span>
+          <div class="password-row">
+            <input id="password" type="password" autocomplete="current-password" placeholder="请输入密码">
+            <button id="togglePassword" type="button">显示</button>
+          </div>
+        </label>
+
+        <label class="login-field">
+          <span>验证码</span>
+          <div class="captcha-row">
+            <input id="captchaInput" placeholder="请输入验证码">
+            <button id="captchaCode" type="button" title="点击刷新验证码">----</button>
+          </div>
+        </label>
+
+        <div id="loginMessage" class="login-message"></div>
+        <div id="securityTip" class="security-tip hidden">
+          检测到多次登录失败，请检查账号来源并确认当前网络环境安全。
+        </div>
+
+        <button id="loginButton" class="primary login-button">登录平台</button>
+        <p class="login-foot">演示账号：admin / 123456</p>
+      </div>
+    </div>
+  </section>
+
+  <main id="shell" class="shell hidden">
+    <aside class="side">
+      <div class="brand">
+        <img class="brand-icon" src="/static/edgeagri_brand.jpg" alt="EdgeAgri标志">
+        <div>
+          <strong>EdgeAgri</strong>
+          <small>Command Center</small>
+        </div>
+      </div>
+
+      <button class="tab active" data-target="overview">态势总览</button>
+      <button class="tab" data-target="control">边缘控制</button>
+      <button class="tab" data-target="vision">YOLO视觉诊断</button>
+      <button class="tab" data-target="gesture">K210手势交互</button>
+      <button class="tab" data-target="history">历史数据</button>
+      <button class="tab" data-target="events">病害事件库</button>
+      <button class="tab" data-target="model">模型与专利</button>
+      <button class="tab" data-target="profile">个人中心</button>
+
+      <div class="edge-card">
+        <span>EDGE NODE</span>
+        <strong id="edgeState">未连接</strong>
+        <small id="edgeAddress">--</small>
+      </div>
+
+      <div class="node-config">
+        <span>节点配置</span>
+        <input id="edgeUrl" placeholder="http://192.168.226.252:8080">
+        <input id="pollInterval" type="number" min="1" step="1" value="3" title="采集间隔 秒">
+        <button id="saveSettings">保存配置</button>
+      </div>
+    </aside>
+
+    <section class="main">
+      <header class="top">
+        <div>
+          <p class="overline" id="sectionTag">REALTIME FIELD SITUATION</p>
+          <h2 id="sectionTitle">态势总览</h2>
+        </div>
+        <div class="top-right">
+          <div class="chip" id="networkChip">NETWORK --</div>
+          <div class="chip" id="mqttChip">MQTT --</div>
+          <button id="manualRefresh" class="ghost">立即同步</button>
+        </div>
+      </header>
+
+      <section id="overview" class="panel-page active">
+        <div class="hero">
+          <div>
+            <p class="overline">FIELD BRAIN STATUS</p>
+            <h3 id="systemHeadline">等待边缘节点同步</h3>
+            <p id="systemSubline">平台会持续从树莓派读取数据，并保存到电脑本地数据库。</p>
+          </div>
+          <div class="risk">
+            <canvas id="riskCanvas" width="180" height="180"></canvas>
+            <div>
+              <b id="riskScore">--</b>
+              <span>融合风险</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <article class="metric gauge-card temp"><canvas id="tempGauge" width="150" height="112"></canvas><span>空气温度</span><b id="temp">--</b><em>℃</em></article>
+          <article class="metric gauge-card humi"><canvas id="humiGauge" width="150" height="112"></canvas><span>空气湿度</span><b id="humi">--</b><em>%RH</em></article>
+          <article class="metric gauge-card soil"><canvas id="soilGauge" width="150" height="112"></canvas><span>土壤湿度</span><b id="soil">--</b><em>%</em></article>
+          <article class="metric gauge-card lightm"><canvas id="lightGauge" width="150" height="112"></canvas><span>光照强度</span><b id="lightVal">--</b><em>ADC</em></article>
+          <article class="metric gauge-card gas"><canvas id="gasGauge" width="150" height="112"></canvas><span>烟雾数值</span><b id="gasVal">--</b><em>ADC</em></article>
+          <article class="metric gauge-card rain"><canvas id="rainGauge" width="150" height="112"></canvas><span>雨滴状态</span><b id="rainState">--</b><em id="rainVal">--</em></article>
+        </div>
+
+        <div class="command-map">
+          <div class="card gx-command-card">
+            <div class="card-title">
+              <h3>广西农林空间底图</h3>
+              <span>3D 背景态势 · 广西设区市标注</span>
+            </div>
+            <div class="command-map-stage">
+              <img class="gx-3d-map command-map-3d" src="/static/gx_3d_map.svg" alt="广西3D空间底图">
+              <div class="city-label city-baise">百色市</div>
+              <div class="city-label city-hechi">河池市</div>
+              <div class="city-label city-guilin">桂林市</div>
+              <div class="city-label city-liuzhou">柳州市</div>
+              <div class="city-label city-hezhou">贺州市</div>
+              <div class="city-label city-laibin">来宾市</div>
+              <div class="city-label city-wuzhou">梧州市</div>
+              <div class="city-label city-nanning">南宁市</div>
+              <div class="city-label city-guigang">贵港市</div>
+              <div class="city-label city-yulin">玉林市</div>
+              <div class="city-label city-chongzuo">崇左市</div>
+              <div class="city-label city-qinzhou">钦州市</div>
+              <div class="city-label city-fangchenggang">防城港市</div>
+              <div class="city-label city-beihai">北海市</div>
+              <div class="map-data-strip">
+                <div><span>边界数据</span><b>450000</b></div>
+                <div><span>展示层</span><b>3D SVG</b></div>
+                <div><span>业务层</span><b>可接入节点</b></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card cam-card">
+            <div class="card-title">
+              <h3>ESP32-CAM远程监控</h3>
+              <span id="camStatus">等待接入</span>
+            </div>
+            <div class="cam-view">
+              <img id="esp32CamStream" alt="ESP32-CAM视频流">
+              <div id="camPlaceholder" class="cam-placeholder">
+                <b>VIDEO LINK</b>
+                <span>请输入 ESP32-CAM 视频流地址</span>
+                <small>常见格式：http://摄像头IP:81/stream</small>
+              </div>
+              <div class="cam-scan"></div>
+            </div>
+            <div class="cam-controls">
+              <input id="esp32CamUrl" placeholder="http://192.168.226.xxx:81/stream">
+              <button id="saveCamUrl" type="button">接入监控</button>
+            </div>
+            <div class="cam-meta">
+              <span>协议：MJPEG/HTTP</span>
+              <span>用途：作物画面远程巡检</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-rhythm card">
+          <div class="card-title"><h3>环境数据条线统计</h3><span>实时归一化态势</span></div>
+          <div class="rhythm-row"><span>空气温度</span><i id="tempBar"></i><b id="tempBarVal">--</b></div>
+          <div class="rhythm-row"><span>空气湿度</span><i id="humiBar"></i><b id="humiBarVal">--</b></div>
+          <div class="rhythm-row"><span>土壤湿度</span><i id="soilBar"></i><b id="soilBarVal">--</b></div>
+          <div class="rhythm-row"><span>光照强度</span><i id="lightBar"></i><b id="lightBarVal">--</b></div>
+          <div class="rhythm-row"><span>烟雾数值</span><i id="gasBar"></i><b id="gasBarVal">--</b></div>
+        </div>
+
+        <div class="layout-two">
+          <div class="card chart-card">
+            <div class="card-title"><h3>实时环境曲线</h3><span>最近160条</span></div>
+            <canvas id="trendChart" width="900" height="360"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title"><h3>本地规则引擎</h3><span id="cycle">-- ms</span></div>
+            <div id="rules" class="rule-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="profile" class="panel-page">
+        <div class="profile-layout">
+          <div class="profile-card">
+            <img src="/static/edgeagri_brand.jpg" alt="EdgeAgri标志">
+            <h3>EdgeAgri-Link 管理员</h3>
+            <p>智慧农业云边协同总控平台</p>
+            <div class="profile-tags">
+              <span>边缘计算</span>
+              <span>YOLO视觉诊断</span>
+              <span>低延时自治</span>
+            </div>
+          </div>
+          <div class="card profile-info">
+            <div class="card-title"><h3>账户信息</h3><span>Personal Center</span></div>
+            <div class="kv"><span>当前角色</span><b>系统管理员 / 竞赛演示账号</b></div>
+            <div class="kv"><span>绑定节点</span><b id="profileEdgeUrl">--</b></div>
+            <div class="kv"><span>平台版本</span><b>EdgeAgri-Link Desktop 2026</b></div>
+            <div class="kv"><span>安全状态</span><b>本地登录校验 + 验证码保护</b></div>
+          </div>
+          <div class="card profile-info">
+            <div class="card-title"><h3>项目能力</h3><span>System Capability</span></div>
+            <ul class="patent-list">
+              <li>树莓派5本地闭环控制，断网情况下仍可执行灌溉、补光、通风与报警。</li>
+              <li>电脑端负责远程总控、历史归档、视觉诊断展示和比赛演示大屏。</li>
+              <li>移动端APP、语音助手与YOLO视觉模块可共同构成多端协同系统。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="control" class="panel-page">
+        <div class="control-grid">
+          <article class="device pump">
+            <span>灌溉水泵</span><strong id="water_pumpState">--</strong><small id="water_pumpMode">AUTO</small>
+            <div class="actions">
+              <button data-actuator="water_pump" data-mode="FORCE_ON">强制开启</button>
+              <button data-actuator="water_pump" data-mode="AUTO">恢复自动</button>
+              <button data-actuator="water_pump" data-mode="FORCE_OFF">强制关闭</button>
+            </div>
+          </article>
+          <article class="device lamp">
+            <span>补光灯带</span><strong id="light_stripState">--</strong><small id="light_stripMode">AUTO</small>
+            <div class="actions">
+              <button data-actuator="light_strip" data-mode="FORCE_ON">强制开启</button>
+              <button data-actuator="light_strip" data-mode="AUTO">恢复自动</button>
+              <button data-actuator="light_strip" data-mode="FORCE_OFF">强制关闭</button>
+            </div>
+          </article>
+          <article class="device fan">
+            <span>散热风扇</span><strong id="fanState">--</strong><small id="fanMode">AUTO</small>
+            <div class="actions">
+              <button data-actuator="fan" data-mode="FORCE_ON">强制开启</button>
+              <button data-actuator="fan" data-mode="AUTO">恢复自动</button>
+              <button data-actuator="fan" data-mode="FORCE_OFF">强制关闭</button>
+            </div>
+          </article>
+          <article class="device alarm">
+            <span>蜂鸣器报警</span><strong id="buzzerState">--</strong><small id="buzzerMode">AUTO</small>
+            <div class="actions">
+              <button data-actuator="buzzer" data-mode="FORCE_ON">强制开启</button>
+              <button data-actuator="buzzer" data-mode="AUTO">恢复自动</button>
+              <button data-actuator="buzzer" data-mode="FORCE_OFF">强制关闭</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="vision" class="panel-page">
+        <div class="vision-grid">
+          <div class="vision-box">
+            <div class="scan"></div>
+            <img id="visionStream" alt="YOLO视频流">
+          </div>
+          <div class="card vision-detail">
+            <div class="card-title"><h3>植物病虫害视觉诊断</h3><span id="visionStatus">--</span></div>
+            <div class="diagnosis">
+              <span>主要问题</span>
+              <strong id="dominantProblem">等待识别</strong>
+              <small id="visionModel">model --</small>
+            </div>
+            <div class="mini-grid">
+              <div><span>病害</span><b id="diseaseCount">--</b></div>
+              <div><span>虫害</span><b id="pestCount">--</b></div>
+              <div><span>推理</span><b id="inferMs">--</b></div>
+            </div>
+            <div class="disease-info-card">
+              <div class="info-block">
+                <span>病害介绍</span>
+                <p id="diseaseIntro">等待识别结果后生成说明。</p>
+              </div>
+              <div class="info-block">
+                <span>解决办法</span>
+                <p id="diseaseTreatment">识别到病虫害后会给出养护处理建议。</p>
+              </div>
+            </div>
+            <div class="local-yolo-test">
+              <input id="localYoloFile" type="file" accept="image/*">
+              <button id="localYoloButton" type="button">本地模型测试</button>
+            </div>
+            <div id="suggestions" class="suggestions"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="gesture" class="panel-page">
+        <div class="gesture-layout">
+          <div class="card gesture-hero">
+            <div class="card-title"><h3>K210手势视觉协处理器</h3><span id="k210Conn">等待串口</span></div>
+            <div class="gesture-current">
+              <span>最近手势</span>
+              <strong id="k210Gesture">--</strong>
+              <small id="k210Raw">等待 K210 通过串口输出 GESTURE:OPEN,0.96</small>
+            </div>
+            <div class="mini-grid">
+              <div><span>串口</span><b id="k210Port">COM4</b></div>
+              <div><span>置信度</span><b id="k210Confidence">--</b></div>
+              <div><span>联动</span><b id="k210Control">关闭</b></div>
+            </div>
+            <div class="gesture-actions">
+              <button data-gesture="OPEN">模拟张开手掌</button>
+              <button data-gesture="FIST">模拟握拳</button>
+              <button data-gesture="V">模拟V手势</button>
+              <button data-gesture="OK">模拟OK手势</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title"><h3>手势联动规则</h3><span>Edge AI Gesture Protocol</span></div>
+            <div class="gesture-rule"><b>OPEN / PALM</b><span>开启水泵，模拟无接触灌溉指令</span></div>
+            <div class="gesture-rule"><b>FIST</b><span>水泵恢复自动，由土壤湿度规则接管</span></div>
+            <div class="gesture-rule"><b>V / TWO</b><span>开启补光灯，模拟巡检补光指令</span></div>
+            <div class="gesture-rule"><b>OK</b><span>开启风扇，模拟通风确认指令</span></div>
+            <div class="gesture-rule"><b>STOP</b><span>风扇恢复自动</span></div>
+          </div>
+          <div class="card gesture-log-card">
+            <div class="card-title"><h3>识别与联动日志</h3><span id="k210LastUpdate">--</span></div>
+            <div id="k210Log" class="gesture-log"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="history" class="panel-page">
+        <div class="offline-sync-grid">
+          <article class="sync-card">
+            <span>边缘链路</span>
+            <strong id="syncOnline">--</strong>
+            <small id="syncLastUpdate">等待同步</small>
+          </article>
+          <article class="sync-card">
+            <span>本地归档</span>
+            <strong id="syncLocalTotal">--</strong>
+            <small id="syncTimeRange">--</small>
+          </article>
+          <article class="sync-card">
+            <span>最近补传</span>
+            <strong id="syncImported">--</strong>
+            <small id="syncReason">--</small>
+          </article>
+          <article class="sync-card action">
+            <span>恢复网络测试</span>
+            <button id="runSyncNow" type="button">立即补传</button>
+            <small id="syncStatusText">空闲</small>
+          </article>
+        </div>
+
+        <div class="card history-console">
+          <div class="card-title"><h3>断网缓存与历史查询</h3><span id="historySource">local</span></div>
+          <div class="history-filters">
+            <input id="historyKeyword" placeholder="搜索时间、病害、原始数据">
+            <input id="historyStart" placeholder="开始时间 2026-05-03T16:00">
+            <input id="historyEnd" placeholder="结束时间 2026-05-03T17:00">
+            <button id="searchHistory" type="button">查询</button>
+            <button id="clearHistoryFilter" type="button">清空</button>
+          </div>
+          <div class="history-table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>时间</th>
+                  <th>温度</th>
+                  <th>湿度</th>
+                  <th>土壤</th>
+                  <th>光照</th>
+                  <th>烟雾</th>
+                  <th>雨滴</th>
+                  <th>网络</th>
+                  <th>执行器</th>
+                  <th>视觉诊断</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody">
+                <tr><td colspan="10">等待历史数据载入</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card big-chart">
+          <div class="card-title"><h3>电脑端归档曲线</h3><span id="historyChartSource">local</span></div>
+          <canvas id="historyChart" width="1200" height="560"></canvas>
+        </div>
+      </section>
+
+      <section id="events" class="panel-page">
+        <div class="card">
+          <div class="card-title"><h3>病虫害事件库</h3><span>由电脑端自动归档</span></div>
+          <div id="eventList" class="event-list"></div>
+        </div>
+      </section>
+
+      <section id="model" class="panel-page">
+        <div class="model-layout">
+          <div class="card">
+            <div class="card-title"><h3>模型状态</h3><span>YOLO Edge</span></div>
+            <div class="kv"><span>当前模型</span><b id="modelPath">--</b></div>
+            <div class="kv"><span>识别帧号</span><b id="frameId">--</b></div>
+            <div class="kv"><span>风险等级</span><b id="riskLevel">--</b></div>
+            <div class="kv"><span>平台定位</span><b>远程总控 + 本地归档 + 边缘诊断</b></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><h3>专利级系统表达</h3><span>建议写法</span></div>
+            <ul class="patent-list">
+              <li>树莓派执行本地低延时控制闭环，电脑平台仅做远程监管，不影响自治运行。</li>
+              <li>YOLO病害识别结果与温湿度、土壤湿度、光照强度融合，形成作物风险评分。</li>
+              <li>电脑端建立病害事件库，保存识别帧号、风险等级、建议措施和环境上下文。</li>
+              <li>控制指令采用强制模式与恢复自动模式分离，避免远程误操作破坏本地规则。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

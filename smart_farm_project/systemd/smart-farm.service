@@ -1,0 +1,17 @@
+[Unit]
+Description=Smart Farm Edge Control Service
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/smart_farm_project/backend
+ExecStart=/usr/bin/python3 /home/pi/smart_farm_project/backend/smart_farm.py
+Restart=always
+RestartSec=3
+StandardOutput=append:/home/pi/smart_farm_project/data/systemd.log
+StandardError=append:/home/pi/smart_farm_project/data/systemd.err.log
+
+[Install]
+WantedBy=multi-user.target
